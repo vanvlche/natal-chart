@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>출생차트</title>
+<meta name="description" content="생년월일과 태어난 시각, 장소를 넣으면 출생차트 이미지와 복사용 텍스트가 나옵니다.">
+<meta name="theme-color" content="#D6FBFD">
+<meta name="color-scheme" content="light only">
+<meta name="format-detection" content="telephone=no, date=no, address=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="출생차트">
+<meta property="og:type" content="website">
+<meta property="og:title" content="출생차트">
+<meta property="og:description" content="생년월일과 태어난 시각, 장소를 넣으면 차트 이미지와 복사용 텍스트가 나옵니다.">
+<meta property="og:url" content="https://vanvlche.github.io/natal-chart/">
+<meta property="og:image" content="https://vanvlche.github.io/natal-chart/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/nc-sans-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nc-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<div id="inapp" class="inapp" hidden>
+  <p>카카오톡 안에서는 이미지 저장이 안 될 수 있습니다.</p>
+  <button type="button" id="open-browser" class="btn small">인터넷 앱으로 열기</button>
+</div>
+
+<!-- 입력 -->
+<div id="view-form">
+  <header class="sky">
+    <div class="bar">
+      <h1>출생차트</h1>
+      <button type="button" class="bar-btn" data-open="settings">설정</button>
+    </div>
+    <canvas id="ribbon" class="ribbon" role="img" aria-label="지평선 위 황도대"></canvas>
+    <p class="caption" id="sky">지금 서울의 하늘</p>
+  </header>
+
+  <main class="column">
+    <form id="birth" novalidate autocomplete="off">
+      <div class="field">
+        <div class="head"><label for="name">이름</label><button type="button" class="link" id="fresh" hidden>새로 입력</button></div>
+        <div class="row">
+          <input id="name" class="input text grow" type="text" maxlength="30" enterkeyhint="next" placeholder="비워 두어도 됩니다">
+          <fieldset class="seg gender">
+            <legend class="sr">성별</legend>
+            <input type="checkbox" id="g-f" name="gender" value="f"><label for="g-f">여</label>
+            <input type="checkbox" id="g-m" name="gender" value="m"><label for="g-m">남</label>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="field" id="field-date">
+        <div class="head">
+          <span id="l-date">생년월일</span>
+          <fieldset class="seg small">
+            <legend class="sr">달력</legend>
+            <input type="radio" id="c-solar" name="calendar" value="solar" checked><label for="c-solar">양력</label>
+            <input type="radio" id="c-lunar" name="calendar" value="lunar"><label for="c-lunar">음력</label>
+          </fieldset>
+        </div>
+        <div class="row units" role="group" aria-labelledby="l-date">
+          <span class="unit y"><input id="y" class="input num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="년"><span>년</span></span>
+          <span class="unit"><input id="m" class="input num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="월"><span>월</span></span>
+          <span class="unit"><input id="d" class="input num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="일"><span>일</span></span>
+        </div>
+        <fieldset class="seg leap" id="leap" hidden>
+          <legend class="sr">윤달</legend>
+          <input type="radio" id="leap-n" name="leap" value="n" checked><label for="leap-n">평달</label>
+          <input type="radio" id="leap-y" name="leap" value="y"><label for="leap-y">윤달</label>
+        </fieldset>
+        <p class="hint" id="date-hint"></p>
+        <p class="error" id="date-error" role="alert"></p>
+      </div>
+
+      <div class="field" id="field-time">
+        <div class="head">
+          <span id="l-time">태어난 시각</span>
+          <span class="check"><input type="checkbox" id="unknown"><label for="unknown">시각을 모름</label></span>
+        </div>
+        <div class="row units" id="time-row" role="group" aria-labelledby="l-time">
+          <fieldset class="seg ampm">
+            <legend class="sr">오전 오후</legend>
+            <input type="radio" id="am" name="ampm" value="am"><label for="am">오전</label>
+            <input type="radio" id="pm" name="ampm" value="pm"><label for="pm">오후</label>
+          </fieldset>
+          <span class="unit"><input id="h" class="input num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="시"><span>시</span></span>
+          <span class="unit"><input id="mi" class="input num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" aria-label="분"><span>분</span></span>
+        </div>
+        <p class="hint" id="time-hint"></p>
+        <p class="error" id="time-error" role="alert"></p>
+      </div>
+
+      <div class="field" id="field-place">
+        <div class="head"><span id="l-place">태어난 곳</span></div>
+        <button type="button" id="place" class="input place" data-open="places" aria-labelledby="l-place place-name">
+          <span class="grow"><strong id="place-name">서울</strong> <span id="place-sub">대한민국</span></span>
+          <span class="change">바꾸기</span>
+        </button>
+        <div class="zone" id="zone">
+          <p id="zone-text">시간대 UTC+9</p>
+          <button type="button" class="link" id="zone-edit">직접 지정</button>
+        </div>
+        <div id="twice" class="seg wide" role="radiogroup" aria-label="겹치는 시각 고르기" hidden></div>
+        <select id="zone-select" class="input select" aria-label="시간대 직접 지정" hidden></select>
+      </div>
+
+      <button type="submit" class="btn primary big" id="submit">차트 보기</button>
+      <p class="error center" id="form-error" role="alert"></p>
+    </form>
+
+    <section id="recent" hidden>
+      <div class="head"><h2>최근에 본 차트</h2><button type="button" class="link" id="clear-recent">모두 지우기</button></div>
+      <ul id="recent-list" class="recent"></ul>
+      <button type="button" class="link" id="more-recent" hidden></button>
+    </section>
+
+    <footer>
+      <p>입력한 정보는 이 기기에만 저장됩니다.</p>
+      <p>계산 Swiss Ephemeris 2.10.03 <a id="source" href="https://github.com/vanvlche/natal-chart" rel="noopener" target="_blank">소스 코드</a></p>
+    </footer>
+  </main>
+</div>
+
+<!-- 결과 -->
+<div id="view-result" hidden>
+  <header class="sky slim">
+    <div class="bar">
+      <button type="button" class="bar-btn back" id="back">입력으로</button>
+      <button type="button" class="bar-btn" data-open="settings">설정</button>
+    </div>
+  </header>
+  <main>
+    <h1 class="sr" id="result-title" tabindex="-1">출생차트 결과</h1>
+    <p class="notice" id="notice" hidden></p>
+    <div class="shape">
+      <fieldset class="seg wide">
+        <legend class="sr">이미지 모양</legend>
+        <input type="radio" id="s-portrait" name="layout" value="portrait"><label for="s-portrait">세로로 크게</label>
+        <input type="radio" id="s-landscape" name="layout" value="landscape"><label for="s-landscape">가로 한 장</label>
+      </fieldset>
+    </div>
+    <button type="button" class="chart" id="chart" aria-label="차트 확대해서 보기"><img id="chart-img" alt=""></button>
+    <p class="tip">차트를 누르면 크게 볼 수 있습니다.</p>
+    <section class="column wide-text" id="texts" aria-label="복사용 텍스트"></section>
+  </main>
+  <nav class="actions" aria-label="저장과 공유">
+    <button type="button" class="btn primary" id="save">이미지 저장</button>
+    <button type="button" class="btn primary" id="copy">텍스트 복사</button>
+    <button type="button" class="btn" id="share">공유</button>
+  </nav>
+</div>
+
+<!-- 출생지 고르기 -->
+<div class="sheet" id="sheet-places" role="dialog" aria-modal="true" aria-labelledby="t-places" hidden>
+  <div class="sheet-bar"><h2 id="t-places">태어난 곳</h2><button type="button" class="bar-btn" data-close>닫기</button></div>
+  <div class="sheet-body column">
+    <div id="place-search">
+      <input id="q" class="input text" type="search" enterkeyhint="search" placeholder="도시 이름 (예: 전주, 뉴욕)" aria-label="도시 이름으로 찾기" autocomplete="off" autocorrect="off" spellcheck="false">
+      <p class="hint" id="q-hint" role="status"></p>
+      <ul id="place-list" class="places"></ul>
+      <button type="button" class="link" id="to-coords">좌표로 직접 입력</button>
+    </div>
+    <form id="coords" hidden novalidate>
+      <div class="field"><div class="head"><label for="co-name">지명</label></div>
+        <input id="co-name" class="input text" type="text" maxlength="30" placeholder="차트에 표시할 이름"></div>
+      <div class="field"><div class="head"><span id="l-lat">위도</span></div>
+        <div class="row units" role="group" aria-labelledby="l-lat">
+          <fieldset class="seg"><legend class="sr">북위 남위</legend>
+            <input type="radio" id="lat-n" name="ns" value="1" checked><label for="lat-n">북위</label>
+            <input type="radio" id="lat-s" name="ns" value="-1"><label for="lat-s">남위</label></fieldset>
+          <span class="unit"><input id="lat-d" class="input num" type="text" inputmode="numeric" maxlength="2" aria-label="위도 도"><span>도</span></span>
+          <span class="unit"><input id="lat-m" class="input num" type="text" inputmode="numeric" maxlength="2" aria-label="위도 분"><span>분</span></span>
+        </div></div>
+      <div class="field"><div class="head"><span id="l-lon">경도</span></div>
+        <div class="row units" role="group" aria-labelledby="l-lon">
+          <fieldset class="seg"><legend class="sr">동경 서경</legend>
+            <input type="radio" id="lon-e" name="ew" value="1" checked><label for="lon-e">동경</label>
+            <input type="radio" id="lon-w" name="ew" value="-1"><label for="lon-w">서경</label></fieldset>
+          <span class="unit"><input id="lon-d" class="input num" type="text" inputmode="numeric" maxlength="3" aria-label="경도 도"><span>도</span></span>
+          <span class="unit"><input id="lon-m" class="input num" type="text" inputmode="numeric" maxlength="2" aria-label="경도 분"><span>분</span></span>
+        </div></div>
+      <p class="hint">시간대는 가장 가까운 도시를 따릅니다. 입력 화면에서 바꿀 수 있습니다.</p>
+      <p class="error" id="co-error" role="alert"></p>
+      <button type="submit" class="btn primary big">이 좌표 쓰기</button>
+      <button type="button" class="link" id="to-search">도시 이름으로 찾기</button>
+    </form>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="t-settings" hidden>
+  <div class="sheet-bar"><h2 id="t-settings">차트 설정</h2><button type="button" class="bar-btn" data-close>완료</button></div>
+  <div class="sheet-body column">
+    <div class="field"><div class="head"><span>하우스</span></div><fieldset class="tiles" id="set-house"><legend class="sr">하우스 시스템</legend></fieldset></div>
+    <div class="field"><div class="head"><span>노드</span></div>
+      <fieldset class="seg wide"><legend class="sr">노드</legend>
+        <input type="radio" id="n-true" name="node" value="true"><label for="n-true">트루 노드</label>
+        <input type="radio" id="n-mean" name="node" value="mean"><label for="n-mean">민 노드</label></fieldset></div>
+    <div class="field"><div class="head"><span>더 표시할 점</span></div>
+      <fieldset class="tiles three"><legend class="sr">더 표시할 점</legend>
+        <input type="checkbox" id="x-lilith" name="extras" value="lilith"><label for="x-lilith">릴리스</label>
+        <input type="checkbox" id="x-fortune" name="extras" value="fortune"><label for="x-fortune">포르투나</label>
+        <input type="checkbox" id="x-vertex" name="extras" value="vertex"><label for="x-vertex">버텍스</label></fieldset>
+      <p class="hint">포르투나는 주간·야간 공식을 따릅니다.</p></div>
+    <div class="field"><div class="head"><span>오브</span></div>
+      <div class="stepper"><button type="button" id="orb-down" aria-label="오브 좁히기">−</button><output id="orb">100%</output><button type="button" id="orb-up" aria-label="오브 넓히기">+</button></div>
+      <p class="hint" id="orb-hint"></p></div>
+    <div class="field"><div class="head"><span>이미지와 텍스트의 언어</span></div>
+      <fieldset class="seg wide"><legend class="sr">언어</legend>
+        <input type="radio" id="l-ko" name="lang" value="ko"><label for="l-ko">한글</label>
+        <input type="radio" id="l-en" name="lang" value="en"><label for="l-en">English</label></fieldset></div>
+    <button type="button" class="link" id="reset-settings">처음 설정으로 되돌리기</button>
+  </div>
+</div>
+
+<!-- 크게 보기 -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="차트 크게 보기" hidden>
+  <div class="viewer-scroll" id="viewer-scroll"><img id="viewer-img" alt=""></div>
+  <p class="viewer-tip" id="viewer-tip"></p>
+  <div class="viewer-bar">
+    <button type="button" id="zoom-out">작게</button>
+    <button type="button" id="zoom-in">크게</button>
+    <button type="button" data-close>닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p class="notice">이 앱은 자바스크립트를 켜야 쓸 수 있습니다.</p></noscript>
+</body>
+</html>

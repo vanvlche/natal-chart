@@ -1,0 +1,17 @@
+{
+  "name": "출생차트",
+  "short_name": "출생차트",
+  "description": "생년월일과 태어난 시각, 장소를 넣으면 출생차트 이미지와 복사용 텍스트가 나옵니다.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#D6FBFD",
+  "theme_color": "#D6FBFD",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
