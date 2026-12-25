@@ -90,6 +90,9 @@ form { padding-top: 20px; }
 
 .hint { margin-top: 8px; font-size: 18px; line-height: 1.45; color: var(--soft); }
 .hint:empty, .error:empty { display: none; }
+/* 날짜를 다 넣는 순간 아래 칸이 밀려 내려가지 않도록 한 줄을 미리 비워 둔다 */
+#date-hint { min-height: 26px; margin-bottom: -14px; }
+#date-hint:empty { display: block; }
 .error { margin-top: 8px; font-size: 19px; line-height: 1.45; font-weight: 700; color: var(--red); }
 .center { text-align: center; }
 
